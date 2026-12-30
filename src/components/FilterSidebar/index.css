@@ -40,3 +40,6 @@
   background-color: black;
   color: white;
 }
+.active-text {
+  color: #0266ff !important;
+}

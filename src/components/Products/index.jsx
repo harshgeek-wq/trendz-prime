@@ -18,30 +18,102 @@ const sortByOptions = [
     displayText: "Price (Low-High)",
   },
 ];
+const ratingOptions = [
+  {
+    id: 4,
+    displayText: "4 ★ & above",
+  },
+  {
+    id: 3,
+    displayText: "3 ★ & above",
+  },
+  {
+    id: 2,
+    displayText: "2 ★ & above",
+  },
+  {
+    id: 1,
+    displayText: "1 ★ & above",
+  },
+];
+
+const filterByCategory = [
+  {
+    id: "BEAUTY",
+    displayText: "Beauty",
+  },
+  {
+    id: "FRAGRANCES",
+    displayText: "Fragrances",
+  },
+  {
+    id: "FURNITURE",
+    displayText: "Furniture",
+  },
+  {
+    id: "GROCERIES",
+    displayText: "Groceries",
+  },
+];
 
 const Products = () => {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState("Loading");
   const [errorMessage, setErrorMessage] = useState("");
   const [activeOptionId, setActiveOptionId] = useState(sortByOptions[1].id);
+  const [activeCategory, setActiveCategory] = useState("");
+  const [activeRating, setActiveRating] = useState("");
+  const [search, setSearch] = useState("");
+  const updateSearch = (search) => {
+    setSearch(search);
+  };
+
+  const updateActiveRating = (rating) => {
+    setActiveRating(rating);
+  };
 
   const updateActiveOptions = (optionId) => {
     setActiveOptionId(optionId);
   };
 
+  const updateActiveCategory = (category) => {
+    console.log("setting category......");
+    console.log(category);
+
+    setActiveCategory(category);
+  };
+
+  const resetFilters = () => {
+    setSearch("");
+    setActiveCategory("");
+    setActiveRating("");
+  };
+
+  console.log("activeCategory:", activeCategory);
+
   // API CALL INSIDE USE-EFFECT TO GET ALL THE LIST OF PRODUCTS.
   // inside the api call, you must include the JWT token and make the request. Or else server won't alllow.
+  // https://dummyjson.com/auth/products/search?q=phone
   useEffect(() => {
-    console.log("API CALLING........");
-
     const getProducts = async () => {
       const orderval = activeOptionId == sortByOptions[1].id ? "asc" : "desc";
+      let baseurl = "https://dummyjson.com/auth/products";
 
-      const api_url = `https://dummyjson.com/auth/products?order=${orderval}&sortBy=price`;
+      if (activeCategory) {
+        baseurl = baseurl + `/category/${activeCategory}`;
+      } else if (search) {
+        baseurl = baseurl + `/search?q=${search}`;
+      }
+
+      // url or url/category/smartphone
+      // url?params     or    url/caetgory/smartphone?order=lowtohigh&
+      //                      url/search?q=green?order=lowtohigh&
+
+      let separator = baseurl.includes("?") ? "&" : "?";
+
+      baseurl = baseurl + `${separator}order=${orderval}&sortBy=price`;
 
       const jwt = Cookies.get("jwtToken");
-
-      console.log(jwt);
 
       const options = {
         method: "GET",
@@ -51,24 +123,35 @@ const Products = () => {
         },
       };
 
-      const response = await fetch(api_url, options);
-      console.log(response);
+      const response = await fetch(baseurl, options);
 
       if (response.ok) {
         setStatus("Success");
         const data = await response.json();
-        console.log(data);
-        setProducts(data.products);
+        let updatedData = data.products;
+        if (activeRating) {
+          updatedData = updatedData.filter(
+            (product) => product.rating >= parseInt(activeRating),
+          );
+        }
+
+        if (search) {
+          updatedData = updatedData.filter((product) =>
+            product.title.toLowerCase().includes(search.toLowerCase()),
+          );
+        }
+
+        setProducts(updatedData);
       } else {
         setStatus("Failure");
         const data = await response.json();
-        console.log(data);
+
         setErrorMessage(data.message);
       }
     };
 
     getProducts();
-  }, [activeOptionId]);
+  }, [activeCategory, activeOptionId, activeRating, search]);
 
   const renderSuccessView = () => (
     <div className="products">
@@ -121,7 +204,17 @@ const Products = () => {
       <PrimeDeals />
 
       <div className="container">
-        <FilterSidebar />
+        <FilterSidebar
+          activeCategory={activeCategory}
+          updateActiveCategory={updateActiveCategory}
+          filterByCategory={filterByCategory}
+          ratingOptions={ratingOptions}
+          activeRating={activeRating}
+          updateActiveRating={updateActiveRating}
+          search={search}
+          updateSearch={updateSearch}
+          resetFilters={resetFilters}
+        />
 
         <div className="productsSection">
           <ProductHeader

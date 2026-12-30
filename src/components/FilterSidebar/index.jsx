@@ -1,26 +1,75 @@
 import React from "react";
 import "./index.css";
 
-const FilterSidebar = () => {
+const FilterSidebar = (props) => {
+  const {
+    activeCategory,
+    updateActiveCategory,
+    filterByCategory,
+    ratingOptions,
+    activeRating,
+    updateActiveRating,
+    search,
+    updateSearch,
+    resetFilters,
+  } = props;
+  const selectActiveRating = (event) => {
+    updateActiveRating(event.target.id);
+  };
+  const selectSearch = (event) => {
+    updateSearch(event.target.value);
+  };
+
+  const selectActiveCategory = (event) => {
+    console.log("category clicked....");
+
+    updateActiveCategory(event.target.id);
+  };
+
+  const clearFilter = () => {
+    resetFilters();
+  };
   return (
     <div className="sidebar">
-      <input type="text" placeholder="Search product..." className="search" />
+      <input
+        type="text"
+        placeholder="Search product..."
+        className="search"
+        value={search}
+        onChange={selectSearch}
+      />
 
       <h3>CATEGORY</h3>
 
-      <p>Beauty</p>
-      <p>Fragrances</p>
-      <p>Furniture</p>
-      <p>Groceries</p>
-
+      <div>
+        {filterByCategory.map((eachobj) => (
+          <p
+            onClick={selectActiveCategory}
+            id={eachobj.id}
+            key={eachobj.id}
+            className={activeCategory == eachobj.id ? "active-text" : ""}
+          >
+            {eachobj.displayText}
+          </p>
+        ))}
+      </div>
       <h3>RATING</h3>
 
-      <p>4 ★ & above</p>
-      <p>3 ★ & above</p>
-      <p>2 ★ & above</p>
-      <p>1 ★ & above</p>
-
-      <button className="clearBtn">Clear Filters</button>
+      <div>
+        {ratingOptions.map((eachobj) => (
+          <p
+            onClick={selectActiveRating}
+            key={eachobj.id}
+            id={eachobj.id}
+            className={activeRating == eachobj.id ? "active-text" : ""}
+          >
+            {eachobj.displayText}
+          </p>
+        ))}
+      </div>
+      <button className="clearBtn" onClick={clearFilter}>
+        Clear Filters
+      </button>
     </div>
   );
 };

@@ -56,3 +56,7 @@
   font-size: 15px;
   font-weight: bold;
 }
+.itemlink {
+  text-decoration: none;
+  color: black;
+}

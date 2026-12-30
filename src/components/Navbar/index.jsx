@@ -2,9 +2,12 @@ import React from "react";
 import { Link, replace, useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import "./index.css";
+import { useContext } from "react";
+import CartContext from "../../context/CartContent";
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const { cart } = useContext(CartContext);
 
   const toggleLogout = () => {
     Cookies.remove("jwtToken");
@@ -19,13 +22,20 @@ const Navbar = () => {
 
       <ul className="nav-links">
         <li>
-          <Link to="/">Home</Link>
+          <Link to="/" className="navbar-link">
+            Home
+          </Link>
         </li>
         <li>
-          <Link to="/cart">Cart</Link>
+          <Link to="/cart" className="navbar-link">
+            Cart
+            <span className="cart-length"> {cart.length}</span>
+          </Link>
         </li>
         <li>
-          <Link to="/products">Products</Link>
+          <Link to="/products" className="navbar-link">
+            Products
+          </Link>
         </li>
       </ul>
 

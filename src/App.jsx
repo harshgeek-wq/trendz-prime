@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import LoginPage from "./components/LoginPage";
 import { Route, BrowserRouter, Routes } from "react-router-dom";
 import Home from "./components/Home";
@@ -7,6 +7,8 @@ import Products from "./components/Products";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Notfound from "./components/Notfound";
 import { Navigate } from "react-router-dom";
+import ProductItemDetails from "./components/ProductItemDetails";
+import CartContext from "./context/CartContent";
 const App = () => {
   // ./login ---> <Login />
   // ./ --------> <Home />
@@ -16,19 +18,56 @@ const App = () => {
   // amazon.com/cart
   // amazon.com/login
 
+  
+
+  // cart = [{id: 1, name: "Lemon", price: 100, Qty: 1}, {id: 3, name: "chilly", price: 120, Qty: 4}]
+
+
+  // productObj = {id: 1, name: "Lemon", price: 100, Qty: 3}
+
+  const [cart, setCart] = useState([]);
+  
+
+  const updateCart = (productobj) => {
+    const productExists=cart.find((eachObj)=>eachObj.id==productobj.id)
+    if (productExists){
+      const updatedCart=cart.map((eachObj)=>{
+        if(eachObj.id==productobj.id){
+          return{...eachObj,quantity:eachObj.quantity+1}
+        }
+        else{
+          return eachObj
+        }
+      }
+      )
+      setCart(updatedCart)
+
+
+    }else{
+
+
+    
+    setCart((prevCart) => [...prevCart, productobj]);
+    }
+  };
+
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
+      <CartContext.Provider value={{ cart, updateCart }}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
 
-        <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/products" element={<Products />} />
-        </Route>
-        <Route path="/notfound" element={<Notfound />} />
-        <Route path="*" element={<Navigate to="/notfound" replace />} />
-      </Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/products/:id" element={<ProductItemDetails />} />
+          </Route>
+
+          <Route path="/notfound" element={<Notfound />} />
+          <Route path="*" element={<Navigate to="/notfound" replace />} />
+        </Routes>
+      </CartContext.Provider>
     </BrowserRouter>
   );
 };
